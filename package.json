@@ -1,0 +1,20 @@
+{
+  "name": "delta-force-support-site",
+  "version": "1.0.0",
+  "description": "Full-stack Delta Force Support Website with MySQL database (weapons schema & seed), Operations/Warfare mode toggle, meta tier lists, and Gunsmith loadout share codes.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "generate:sql": "node scripts/generate-sql.js",
+    "db:test": "node scripts/test-db.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.12.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

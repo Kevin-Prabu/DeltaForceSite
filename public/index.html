@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delta Force Armory — Meta Loadouts &amp; Weapon Database</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-mode="operations">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">DF</div>
+        <div>
+          <div class="brand-title">DELTA FORCE <span class="accent">ARMORY</span></div>
+          <div class="brand-sub">Meta Loadouts · Weapon Stats · MySQL Database</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary sections">
+        <button class="nav-tab active" data-tab="arsenal">Arsenal</button>
+        <button class="nav-tab" data-tab="gunsmith">Gunsmith</button>
+        <button class="nav-tab" data-tab="operators">Operators</button>
+        <button class="nav-tab" data-tab="seasons">Seasons</button>
+        <button class="nav-tab" data-tab="items">Items &amp; Ammo</button>
+      </nav>
+
+      <div class="mode-switch" role="group" aria-label="Game mode toggle">
+        <button class="mode-btn active" data-mode="operations" id="btn-mode-ops">
+          <span class="dot ops"></span>
+          Operations
+        </button>
+        <button class="mode-btn" data-mode="warfare" id="btn-mode-war">
+          <span class="dot war"></span>
+          Warfare
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Status & Mode Banner -->
+    <section class="hero">
+      <div class="hero-left">
+        <div class="hero-eyebrow" id="mode-eyebrow">HAZARD OPERATIONS · EXTRACTION META</div>
+        <h1 class="hero-title" id="mode-title">What to Take Into Your Next Raid</h1>
+        <p class="hero-desc" id="mode-desc">
+          Mode-specific weapon stats, armor-penetration roles, Tekniq Alloy build budgets, and verified Gunsmith share codes.
+        </p>
+      </div>
+      <div class="hero-stats">
+        <div class="kpi">
+          <div class="kpi-val" id="kpi-total">47</div>
+          <div class="kpi-label">Weapons Indexed</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" id="kpi-splus">—</div>
+          <div class="kpi-label">S+ Meta Picks</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" id="kpi-db">LIVE</div>
+          <div class="kpi-label" id="kpi-db-label">Data Source</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARSENAL TAB -->
+    <section id="tab-arsenal" class="tab-panel active">
+      <!-- Top Picks / What to Take First -->
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Top Picks — What to Take First</h2>
+          <p class="section-sub" id="top-picks-sub">Ranked by overall reliability, TTK, and value for Operations raids.</p>
+        </div>
+        <span class="mode-pill" id="active-mode-pill">OPERATIONS MODE</span>
+      </div>
+      <div class="top-picks-grid" id="top-picks-grid"></div>
+
+      <!-- Filter & Search Toolbar -->
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="Search weapon, caliber (5.56, 6.8, .338), role, or season..."
+          />
+        </div>
+        <div class="controls-row">
+          <select id="tier-filter" class="select-control" aria-label="Filter by tier">
+            <option value="All">All Tiers</option>
+            <option value="S+">S+ Tier (Meta)</option>
+            <option value="S">S Tier</option>
+            <option value="A">A Tier</option>
+            <option value="B">B Tier</option>
+            <option value="C">C Tier</option>
+          </select>
+          <select id="sort-select" class="select-control" aria-label="Sort weapons">
+            <option value="priority">Sort: Take First Priority</option>
+            <option value="damage">Sort: Highest Damage</option>
+            <option value="control">Sort: Best Control (Recoil)</option>
+            <option value="range_m">Sort: Longest Range (m)</option>
+            <option value="handling">Sort: Best Handling (ADS)</option>
+            <option value="stability">Sort: Best Stability</option>
+            <option value="accuracy">Sort: Best Accuracy (Hip-Fire)</option>
+            <option value="fire_rate_rpm">Sort: Highest Fire Rate (RPM)</option>
+            <option value="muzzle_velocity">Sort: Fastest Muzzle Velocity</option>
+            <option value="capacity">Sort: Largest Magazine</option>
+          </select>
+          <div class="view-toggle" role="group" aria-label="View layout">
+            <button class="view-btn active" data-view="grid" id="view-grid">Cards</button>
+            <button class="view-btn" data-view="table" id="view-table">Table</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Pills (All 8 normalized categories) -->
+      <div class="category-pills" id="category-pills">
+        <button class="pill active" data-category="All">All Categories</button>
+        <button class="pill" data-category="Assault Rifle">Assault Rifle</button>
+        <button class="pill" data-category="SMG">SMG</button>
+        <button class="pill" data-category="LMG">LMG</button>
+        <button class="pill" data-category="Shotgun">Shotgun</button>
+        <button class="pill" data-category="Marksman Rifle">Marksman Rifle</button>
+        <button class="pill" data-category="Sniper Rifle">Sniper Rifle</button>
+        <button class="pill" data-category="Pistol">Pistol</button>
+        <button class="pill" data-category="Special">Special</button>
+      </div>
+
+      <div class="results-meta">
+        <span id="results-count">Loading weapons...</span>
+      </div>
+
+      <!-- Cards View -->
+      <div class="weapon-grid" id="weapon-grid"></div>
+
+      <!-- Table View -->
+      <div class="table-wrap hidden" id="weapon-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Weapon</th>
+              <th>Category</th>
+              <th>Tier</th>
+              <th>DMG</th>
+              <th>RNG</th>
+              <th>RPM</th>
+              <th>CTRL</th>
+              <th>HDLG</th>
+              <th>STAB</th>
+              <th>ACC</th>
+              <th>MAG</th>
+              <th>VEL</th>
+              <th>Caliber</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody id="weapon-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- GUNSMITH BUILDER TAB -->
+    <section id="tab-gunsmith" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Custom Gunsmith Workbench</h2>
+          <p class="section-sub">Pick any weapon, swap attachments (Stock, Magazine, Barrel, Muzzle, Optic, Grip, Laser), and watch live stat deltas on the right.</p>
+        </div>
+      </div>
+      <div id="gunsmith-root"></div>
+    </section>
+
+    <!-- OPERATORS TAB -->
+    <section id="tab-operators" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Operators Roster</h2>
+          <p class="section-sub">Supplementary class &amp; weapon synergy data aligned with deltaforceapi.com.</p>
+        </div>
+      </div>
+      <div class="category-pills" id="operator-class-pills">
+        <button class="pill active" data-class="All">All Classes</button>
+        <button class="pill" data-class="Assault">Assault</button>
+        <button class="pill" data-class="Support">Support</button>
+        <button class="pill" data-class="Engineer">Engineer</button>
+        <button class="pill" data-class="Recon">Recon</button>
+      </div>
+      <div class="card-grid-3" id="operators-grid"></div>
+    </section>
+
+    <!-- SEASONS TAB -->
+    <section id="tab-seasons" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Seasons &amp; Arsenal Timeline</h2>
+          <p class="section-sub">Track seasonal weapon additions from Launch through Season 8 (Morphosis).</p>
+        </div>
+      </div>
+      <div class="timeline-grid" id="seasons-grid"></div>
+    </section>
+
+    <!-- ITEMS TAB -->
+    <section id="tab-items" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Recommended Operations Ammo &amp; Attachments</h2>
+          <p class="section-sub">High-impact extraction items and reference Tekniq Alloy market prices.</p>
+        </div>
+      </div>
+      <div class="card-grid-3" id="items-grid"></div>
+    </section>
+  </main>
+
+  <!-- Weapon Detail Modal -->
+  <div class="modal-backdrop hidden" id="weapon-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close" aria-label="Close detail view">&times;</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast">Copied to clipboard!</div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Delta Force Armory</strong> — Single normalized MySQL database (<code>weapons</code>) with <code>schema.sql</code> &amp; <code>seed.sql</code>.
+      </div>
+      <div class="footer-links">
+        Data references: deltaforcedb.com/wiki · Official Delta Force Wiki · deltaforceapi.com
+      </div>
+    </div>
+  </footer>
+
+  <script src="/gunsmith.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
