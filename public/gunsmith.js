@@ -66,6 +66,7 @@ const SLOT_LABELS = [
 
 const gunsmithState = {
   weapons: [],
+  selectedCategory: 'All',
   selectedSlug: 'm4a1',
   slots: {
     muzzle: 'stock',
@@ -77,6 +78,17 @@ const gunsmithState = {
     laser: 'none'
   }
 };
+
+const GUNSMITH_CATEGORY_ORDER = [
+  'Assault Rifle',
+  'SMG',
+  'LMG',
+  'Shotgun',
+  'Marksman Rifle',
+  'Sniper Rifle',
+  'Pistol',
+  'Special'
+];
 
 function getAttachment(slotKey, id) {
   return (ATTACHMENTS[slotKey] || []).find((a) => a.id === id) || ATTACHMENTS[slotKey][0];
@@ -209,7 +221,6 @@ function renderGunsmith() {
   }
 
   const { base, mod, totalCost } = computeModifiedStats(weapon, gunsmithState.slots);
-  const customCode = buildCustomCode(weapon, gunsmithState.slots);
 
   const statDefs = [
     { key: 'damage', label: 'Damage', max: weapon.damage > 115 ? 280 : 120, suffix: '' },
@@ -222,15 +233,44 @@ function renderGunsmith() {
     { key: 'muzzle_velocity', label: 'Muzzle Velocity', max: 1100, suffix: ' m/s' }
   ];
 
+  const filteredWeapons = gunsmithState.selectedCategory === 'All'
+    ? gunsmithState.weapons
+    : gunsmithState.weapons.filter((w) => w.category === gunsmithState.selectedCategory);
+
+  const groupedOptionsHtml = GUNSMITH_CATEGORY_ORDER
+    .map((cat) => {
+      const group = filteredWeapons
+        .filter((w) => w.category === cat)
+        .sort((a, b) => a.name.localeCompare(b.name));
+      if (!group.length) return '';
+      return { cat, group };
+    })
+    .filter(Boolean)
+    .map((entry, idx) => {
+      const sep = idx > 0 ? `<option disabled>──────────────────</option>` : '';
+      const opts = entry.group
+        .map((w) => `<option value="${w.slug}" ${w.slug === weapon.slug ? 'selected' : ''}>${w.name} (${w.tier})</option>`)
+        .join('');
+      return `${sep}<optgroup label="${entry.cat}">${opts}</optgroup>`;
+    })
+    .join('');
+
   container.innerHTML = `
     <div class="gunsmith-layout">
       <!-- LEFT: Preview + Customization Controls -->
       <div class="gunsmith-main">
         <div class="gs-top-bar">
+          <div class="gs-cat-picker">
+            <label for="gs-category-select" class="gs-label">WEAPON TYPE</label>
+            <select id="gs-category-select" class="select-control">
+              <option value="All" ${gunsmithState.selectedCategory === 'All' ? 'selected' : ''}>All Types</option>
+              ${GUNSMITH_CATEGORY_ORDER.map((cat) => `<option value="${cat}" ${gunsmithState.selectedCategory === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+            </select>
+          </div>
           <div class="gs-weapon-picker">
             <label for="gs-weapon-select" class="gs-label">SELECT WEAPON</label>
             <select id="gs-weapon-select" class="select-control">
-              ${gunsmithState.weapons.map((w) => `<option value="${w.slug}" ${w.slug === weapon.slug ? 'selected' : ''}>${w.name} (${w.category} · ${w.tier})</option>`).join('')}
+              ${groupedOptionsHtml}
             </select>
           </div>
           <div class="gs-actions">
@@ -313,19 +353,23 @@ function renderGunsmith() {
           <div class="gs-label">${state.mode === 'operations' ? 'EST. TOTAL BUILD COST' : 'BUILD COST (WARFARE)'}</div>
           <div class="gs-cost-val">${state.mode === 'operations' ? `${totalCost.toLocaleString()} Alloy` : 'Free (Unlocked)'}</div>
         </div>
-
-        <div class="share-box" style="margin:12px 0 0">
-          <div>
-            <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-bottom:2px">CUSTOM BUILD SHARE CODE</div>
-            <div class="share-code">${customCode}</div>
-          </div>
-          <button class="btn btn-primary" onclick="copyCode('${customCode}')">Copy Code</button>
-        </div>
       </aside>
     </div>
   `;
 
   // Wire listeners
+  document.getElementById('gs-category-select').addEventListener('change', (e) => {
+    gunsmithState.selectedCategory = e.target.value;
+    const matching = gunsmithState.selectedCategory === 'All'
+      ? gunsmithState.weapons
+      : gunsmithState.weapons.filter((w) => w.category === gunsmithState.selectedCategory);
+    if (matching.length && !matching.some((w) => w.slug === gunsmithState.selectedSlug)) {
+      matching.sort((a, b) => a.name.localeCompare(b.name));
+      gunsmithState.selectedSlug = matching[0].slug;
+    }
+    renderGunsmith();
+  });
+
   document.getElementById('gs-weapon-select').addEventListener('change', (e) => {
     gunsmithState.selectedSlug = e.target.value;
     renderGunsmith();
@@ -396,3 +440,4 @@ function openInGunsmith(slug) {
 window.updateGunsmithWeapons = updateGunsmithWeapons;
 window.openInGunsmith = openInGunsmith;
 window.renderGunsmith = renderGunsmith;
+window.getWeaponImage = getWeaponImage;
